@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Cleaner Pro</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <h1>Email Cleaner <span>Pro</span></h1>
+            </div>
+            <p class="subtitle">Clean, Filter, and Organize your email lists instantly.</p>
+        </header>
+
+        <div class="grid-layout">
+            <!-- Input Section -->
+            <div class="card input-card">
+                <div class="card-header">
+                    <label for="emailInput"><i class="fa-solid fa-cloud-arrow-up"></i> Paste Your List</label>
+                    <span class="badge" id="inputCount">0 lines</span>
+                </div>
+                <textarea id="emailInput" placeholder="Paste your raw text or messy email list here..."></textarea>
+                <div class="actions">
+                    <button onclick="cleanEmails()" class="btn btn-primary">
+                        <i class="fa-solid fa-broom"></i> Clean & Filter
+                    </button>
+                    <button onclick="clearInput()" class="btn btn-secondary">
+                        <i class="fa-solid fa-trash-can"></i> Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="card output-card">
+                <div class="card-header">
+                    <label><i class="fa-solid fa-check-circle"></i> Valid Emails</label>
+                    <div class="header-controls">
+                        <span class="badge success" id="validCount">0</span>
+                        <button onclick="copyToClipboard('emailOutput')" class="btn-icon" title="Copy to Clipboard">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <textarea id="emailOutput" readonly placeholder="Cleaned emails will appear here..."></textarea>
+            </div>
+
+            <!-- Stats/Extras Grid -->
+            <div class="card extras-card">
+                <div class="card-header">
+                    <label><i class="fa-solid fa-triangle-exclamation"></i> Duplicates</label>
+                    <span class="badge warning" id="duplicateCount">0</span>
+                </div>
+                <textarea id="duplicatesOutput" readonly placeholder="Duplicates..."></textarea>
+            </div>
+
+             <div class="card extras-card">
+                <div class="card-header">
+                    <label><i class="fa-solid fa-circle-xmark"></i> Invalid Lines</label>
+                    <span class="badge error" id="invalidCount">0</span>
+                </div>
+                <textarea id="invalidOutput" readonly placeholder="Invalid data..."></textarea>
+            </div>
+        </div>
+
+        <footer>
+            <div id="statusMessage" class="status-bar hidden"></div>
+        </footer>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

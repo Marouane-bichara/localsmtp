@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Campaign Manager</title>
+    <link rel="stylesheet" href="styles.css?v=6" />
+    <!-- Sortable.js for drag and drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <!-- Feather Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <!-- CodeMirror for code editor -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
+    <!-- Quill Rich Text Editor -->
+    <link
+      href="https://cdn.quilljs.com/1.3.6/quill.snow.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+  </head>
+  <body>
+    <div class="ec-container">
+      <!-- Sidebar Navigation -->
+      <aside class="ec-sidebar">
+        <div class="ec-logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path
+              d="M28 6H4C2.9 6 2 6.9 2 8V24C2 25.1 2.9 26 4 26H28C29.1 26 30 25.1 30 24V8C30 6.9 29.1 6 28 6ZM28 24H4V8H28V24ZM16 15L4 8H28L16 15Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>EmailCamp</span>
+        </div>
+        <nav class="ec-nav-menu">
+          <button class="ec-nav-item ec-active" data-section="credentials">
+            <i data-feather="lock"></i>
+            <span>Credentials</span>
+          </button>
+          <button class="ec-nav-item" data-section="files">
+            <i data-feather="upload"></i>
+            <span>Files</span>
+          </button>
+          <button class="ec-nav-item" data-section="recipients">
+            <i data-feather="users"></i>
+            <span>Recipients</span>
+          </button>
+          <button class="ec-nav-item" data-section="message">
+            <i data-feather="edit"></i>
+            <span>Message</span>
+          </button>
+          <button class="ec-nav-item" data-section="preview">
+            <i data-feather="eye"></i>
+            <span>Preview And Send</span>
+          </button>
+        </nav>
+        <div class="ec-sidebar-footer">
+          <button id="clearAllBtn" class="ec-clear-btn">
+            <i data-feather="trash-2"></i>
+            <span>Clear Data</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="ec-main-content">
+        <!-- Header -->
+        <header class="ec-header">
+          <button id="mobileMenuBtn" class="ec-mobile-menu-btn">
+            <i data-feather="menu"></i>
+          </button>
+          <h1>Email Campaign Manager</h1>
+          <div class="ec-header-actions">
+            <span class="ec-status-badge" id="statusBadge">Ready</span>
+          </div>
+        </header>
+
+        <!-- Sidebar Overlay (Mobile) -->
+        <div id="sidebarOverlay" class="ec-sidebar-overlay ec-hidden"></div>
+
+        <!-- Credentials Section -->
+        <section id="credentials" class="ec-section ec-active">
+          <div class="ec-section-header">
+            <h2>SMTP Credentials</h2>
+            <p>Save your email credentials securely in local storage</p>
+          </div>
+
+          <div class="ec-card">
+            <div class="ec-form-group">
+              <label for="emailUser">Email Address</label>
+              <input
+                type="email"
+                id="emailUser"
+                placeholder="your-email@gmail.com"
+                class="ec-input"
+              />
+              <small>The email address to send campaigns from</small>
+            </div>
+
+            <div class="ec-form-group">
+              <label for="emailPassword">Email Password / App Password</label>
+              <div class="ec-password-input">
+                <input
+                  type="password"
+                  id="emailPassword"
+                  placeholder="••••••••••••••••"
+                  class="ec-input"
+                />
+                <button
+                  type="button"
+                  id="togglePassword"
+                  class="ec-toggle-password"
+                >
+                  <i data-feather="eye"></i>
+                </button>
+              </div>
+              <small
+                >For Gmail, use App Password or create a 16-character
+                password</small
+              >
+            </div>
+
+            <div class="ec-form-group">
+              <label for="senderName">Sender Name</label>
+              <input
+                type="text"
+                id="senderName"
+                placeholder="Your Name"
+                class="ec-input"
+              />
+            </div>
+
+            <div class="ec-button-group">
+              <button id="saveCredentialsBtn" class="ec-btn ec-btn-primary">
+                <i data-feather="save"></i>
+                Save Credentials
+              </button>
+              <button id="testConnectionBtn" class="ec-btn ec-btn-secondary">
+                <i data-feather="wifi"></i>
+                Test Connection
+              </button>
+            </div>
+
+            <div id="credentialsStatus" class="ec-status-message ec-hidden"></div>
+          </div>
+        </section>
+
+        <!-- Files Section -->
+        <section id="files" class="ec-section">
+          <div class="ec-section-header">
+            <h2>Upload Files</h2>
+            <p>Upload your CV, portfolio, and other attachments</p>
+          </div>
+
+          <div class="ec-card">
+            <div class="ec-tabs">
+              <button class="ec-tab-btn ec-active" data-tab="cv-tab">
+                CV / Resume
+              </button>
+              <button class="ec-tab-btn" data-tab="portfolio-tab">
+                Portfolio
+              </button>
+              <button class="ec-tab-btn" data-tab="attachments-tab">
+                Other Files
+              </button>
+            </div>
+
+            <!-- CV Tab -->
+            <div id="cv-tab" class="ec-tab-content ec-active">
+              <div class="ec-dropzone" id="cvDropzone">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <path
+                    d="M24 4C13.04 4 4 13.04 4 24C4 34.96 13.04 44 24 44C34.96 44 44 34.96 44 24C44 13.04 34.96 4 24 4ZM24 40C15.16 40 8 32.84 8 24C8 15.16 15.16 8 24 8C32.84 8 40 15.16 40 24C40 32.84 32.84 40 24 40ZM28 16H20V24H12L24 36L36 24H28V16Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <h3>Drop your CV here</h3>
+                <p>or click to browse</p>
+                <input
+                  type="file"
+                  id="cvFile"
+                  accept=".pdf,.doc,.docx"
+                  class="ec-file-input"
+                />
+              </div>
+              <div id="cvProgress" class="ec-upload-progress ec-hidden">
+                <div class="ec-progress-bar">
+                  <div id="cvProgressBar" class="ec-progress-fill"></div>
+                </div>
+                <span id="cvFileName"></span>
+              </div>
+            </div>
+
+            <!-- Portfolio Tab -->
+            <div id="portfolio-tab" class="ec-tab-content">
+              <div class="ec-dropzone" id="portfolioDropzone">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <path
+                    d="M24 4C13.04 4 4 13.04 4 24C4 34.96 13.04 44 24 44C34.96 44 44 34.96 44 24C44 13.04 34.96 4 24 4ZM24 40C15.16 40 8 32.84 8 24C8 15.16 15.16 8 24 8C32.84 8 40 15.16 40 24C40 32.84 32.84 40 24 40ZM28 16H20V24H12L24 36L36 24H28V16Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <h3>Drop your Portfolio here</h3>
+                <p>or click to browse</p>
+                <input
+                  type="file"
+                  id="portfolioFile"
+                  accept=".pdf,.zip,.html"
+                  class="ec-file-input"
+                />
+              </div>
+              <div id="portfolioProgress" class="ec-upload-progress ec-hidden">
+                <div class="ec-progress-bar">
+                  <div id="portfolioProgressBar" class="ec-progress-fill"></div>
+                </div>
+                <span id="portfolioFileName"></span>
+              </div>
+            </div>
+
+            <!-- Other Files Tab -->
+            <div id="attachments-tab" class="ec-tab-content">
+              <div class="ec-dropzone" id="attachmentsDropzone">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <path
+                    d="M24 4C13.04 4 4 13.04 4 24C4 34.96 13.04 44 24 44C34.96 44 44 34.96 44 24C44 13.04 34.96 4 24 4ZM24 40C15.16 40 8 32.84 8 24C8 15.16 15.16 8 24 8C32.84 8 40 15.16 40 24C40 32.84 32.84 40 24 40ZM28 16H20V24H12L24 36L36 24H28V16Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <h3>Drop files here</h3>
+                <p>or click to browse</p>
+                <input
+                  type="file"
+                  id="attachmentsFile"
+                  multiple
+                  class="ec-file-input"
+                />
+              </div>
+              <div id="attachmentsList" class="ec-files-list"></div>
+            </div>
+
+            <div class="ec-files-summary">
+              <h3>Uploaded Files</h3>
+              <div id="filesSummary" class="ec-summary-content">
+                <p class="ec-empty-state">No files uploaded yet</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Message Section -->
+        <section id="message" class="ec-section">
+          <div class="ec-section-header">
+            <h2>Create or Edit Message</h2>
+            <p>Choose between custom message or ready HTML template</p>
+          </div>
+
+          <div class="ec-card">
+            <div class="ec-tabs">
+              <button class="ec-tab-btn ec-active" data-tab="custom-tab">
+                Custom Message
+              </button>
+              <button class="ec-tab-btn" data-tab="html-tab">
+                Custom HTML Message
+              </button>
+              <button class="ec-tab-btn" data-tab="template-tab">Templates</button>
+            </div>
+
+            <!-- Custom Message Tab -->
+            <div id="custom-tab" class="ec-tab-content ec-active">
+              <div class="ec-form-group">
+                <label for="subject">Email Subject</label>
+                <input
+                  type="text"
+                  id="subject"
+                  placeholder="Enter email subject"
+                  class="ec-input"
+                />
+              </div>
+
+              <div class="ec-form-group">
+                <label for="customMessage">Message Body</label>
+                <textarea
+                  id="customMessage"
+                  placeholder="Write your message here..."
+                  class="ec-textarea"
+                  rows="10"
+                ></textarea>
+                <small>This will be converted to HTML</small>
+              </div>
+
+              <button id="saveCustomMessageBtn" class="ec-btn ec-btn-primary">
+                <i data-feather="save"></i>
+                Save Message
+              </button>
+            </div>
+
+            <!-- HTML Tab -->
+            <div id="html-tab" class="ec-tab-content">
+              <div class="ec-form-group">
+                <label for="htmlSubject">Email Subject</label>
+                <input
+                  type="text"
+                  id="htmlSubject"
+                  placeholder="Enter email subject"
+                  class="ec-input"
+                />
+              </div>
+
+              <div class="ec-form-group">
+                <label>HTML Content</label>
+                <div id="htmlEditor" class="ec-code-editor"></div>
+              </div>
+
+              <button id="saveHtmlMessageBtn" class="ec-btn ec-btn-primary">
+                <i data-feather="save"></i>
+                Save HTML Message
+              </button>
+            </div>
+
+            <!-- Templates Tab -->
+            <div id="template-tab" class="ec-tab-content">
+              <!-- Template Mode Selector -->
+              <div class="ec-template-mode-selector">
+                <button id="modeCreateBtn" class="ec-mode-btn ec-active">
+                  <i data-feather="plus"></i>
+                  Create Template
+                </button>
+                <button id="modeListBtn" class="ec-mode-btn">
+                  <i data-feather="layers"></i>
+                  My Templates
+                </button>
+              </div>
+
+              <!-- Template Create Mode -->
+              <div id="templateCreateMode" class="ec-template-mode-content ec-active">
+                <!-- Format Selector -->
+                <div class="ec-template-format-bar">
+                  <button
+                    id="formatTextBtn"
+                    class="ec-format-btn ec-active"
+                    data-format="text"
+                  >
+                    <i data-feather="file-text"></i>
+                    Plain Text
+                  </button>
+                  <button
+                    id="formatHtmlBtn"
+                    class="ec-format-btn"
+                    data-format="html"
+                  >
+                    <i data-feather="code"></i>
+                    HTML Code
+                  </button>
+                </div>
+
+                <!-- Template Header Info -->
+                <div class="ec-template-header-info">
+                  <div class="ec-template-info-group">
+                    <label for="templateName">Template Name</label>
+                    <input
+                      type="text"
+                      id="templateName"
+                      class="ec-input"
+                      placeholder="e.g., Professional Bio"
+                    />
+                  </div>
+                  <div class="ec-template-info-group">
+                    <label for="templateSubject">Subject</label>
+                    <input
+                      type="text"
+                      id="templateSubject"
+                      class="ec-input"
+                      placeholder="Email subject"
+                    />
+                  </div>
+                </div>
+
+                <!-- Editors Container -->
+                <div class="ec-template-editors-container">
+                  <!-- Plain Text Editor - Quill Rich Text -->
+                  <div
+                    id="templateContent"
+                    class="ec-template-editor ec-active"
+                  ></div>
+
+                  <!-- HTML Code Editor -->
+                  <div
+                    id="templateHtmlEditor"
+                    class="ec-template-code-editor"
+                  ></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="ec-template-actions">
+                  <button id="saveTemplateBtn" class="ec-btn ec-btn-primary ec-btn-lg">
+                    <i data-feather="save"></i>
+                    Save Template
+                  </button>
+                  <button
+                    id="cancelTemplateBtn"
+                    class="ec-btn ec-btn-secondary ec-btn-lg"
+                  >
+                    <i data-feather="x"></i>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+
+              <!-- Template List Mode -->
+              <div id="templateListMode" class="ec-template-mode-content">
+                <div class="ec-template-list-section">
+                  <h3>Your Templates</h3>
+                  <div id="templatesList" class="ec-templates-grid">
+                    <p class="ec-empty-state">No templates saved yet</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="messageStatus" class="ec-status-message ec-hidden"></div>
+          </div>
+        </section>
+
+        <!-- Recipients Section -->
+        <section id="recipients" class="ec-section">
+          <div class="ec-section-header">
+            <h2>Recipients</h2>
+            <p>
+              Add the list of emails to send to — one per line or upload a
+              CSV/TXT file
+            </p>
+          </div>
+
+          <div class="ec-card">
+            <div class="ec-form-group">
+              <label for="recipientsList">Recipients (one per line)</label>
+              <textarea
+                id="recipientsList"
+                class="ec-textarea"
+                rows="8"
+                placeholder="one@example.com\nother@example.com"
+              ></textarea>
+              <small
+                >You can paste a list of emails separated by newlines or
+                commas.</small
+              >
+            </div>
+
+            <div class="ec-form-group">
+              <label>Import from file (CSV/TXT)</label>
+              <div style="display: flex; gap: 8px; align-items: center">
+                <input
+                  type="file"
+                  id="recipientsFile"
+                  accept=".csv,.txt"
+                  class="ec-file-input"
+                />
+                <button id="chooseRecipientsFile" class="ec-btn ec-btn-secondary">
+                  Choose File
+                </button>
+                <button id="importRecipientsBtn" class="ec-btn ec-btn-primary">
+                  Import
+                </button>
+                <button id="filterSentBtn" class="ec-btn ec-btn-secondary" title="Remove emails that have already been sent">
+                  <i data-feather="filter"></i>
+                  Filter Sent
+                </button>
+              </div>
+              <small>CSV with emails or plain text file works.</small>
+            </div>
+
+            <div class="ec-button-group">
+              <button id="saveRecipientsBtn" class="ec-btn ec-btn-primary">
+                <i data-feather="save"></i>
+                Save Recipients
+              </button>
+              <button id="clearRecipientsBtn" class="ec-btn ec-btn-secondary">
+                Clear
+              </button>
+            </div>
+
+            <div class="ec-files-summary" style="margin-top: 18px">
+              <h3>Recipients Summary</h3>
+              <div id="recipientsSummary" class="ec-summary-content">
+                <p class="ec-empty-state">No recipients added yet</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Preview Section -->
+        <section id="preview" class="ec-section">
+          <div class="ec-section-header">
+            <h2>Preview</h2>
+            <p>Preview your email before sending</p>
+          </div>
+
+          <div class="ec-card">
+            <div class="ec-preview-container">
+              <div class="ec-preview-header">
+                <div class="ec-preview-info">
+                  <div class="ec-info-row">
+                    <span class="ec-label">From:</span>
+                    <span id="previewFrom">Not set</span>
+                  </div>
+                  <div class="ec-info-row">
+                    <span class="ec-label">Subject:</span>
+                    <span id="previewSubject">Not set</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recipient Selection for Sending -->
+              <div class="ec-recipient-selection" id="recipientSelectionContainer">
+                <h3>Select Recipients</h3>
+                <div class="ec-recipient-actions">
+                  <label class="ec-checkbox-label">
+                    <input type="checkbox" id="selectAllRecipients" checked>
+                    <span>Select All</span>
+                  </label>
+                  <span class="ec-selection-count" id="selectionCount">0 selected</span>
+                </div>
+                <div id="recipientCheckboxes" class="ec-recipient-list-container">
+                  <!-- Checkboxes will be injected here -->
+                </div>
+              </div>
+
+              <!-- Attachment Selection for Sending -->
+              <div class="ec-attachment-selection" id="attachmentSelectionContainer">
+                <h3>Select Attachments</h3>
+                <div class="ec-attachment-actions">
+                  <label class="ec-checkbox-label">
+                    <input type="checkbox" id="selectAllAttachments" checked>
+                    <span>Select All</span>
+                  </label>
+                  <span class="ec-selection-count" id="attachmentCount">0 selected</span>
+                </div>
+                <div id="attachmentCheckboxes" class="ec-attachment-list-container">
+                  <!-- Checkboxes will be injected here -->
+                </div>
+              </div>
+
+              <div class="ec-email-preview" id="emailPreview">
+                <div class="ec-empty-state">
+                  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <path
+                      d="M4 8V40H44V8H4ZM44 8L24 20L4 8H44ZM4 40V9L24 21L44 9V40H4Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                  <p>Configure credentials and message to preview</p>
+                </div>
+              </div>
+
+              <div class="ec-preview-actions">
+                <button id="refreshPreviewBtn" class="ec-btn ec-btn-secondary">
+                  <i data-feather="refresh-cw"></i>
+                  Refresh Preview
+                </button>
+                <button id="downloadPreviewBtn" class="ec-btn ec-btn-secondary">
+                  <i data-feather="download"></i>
+                  Download HTML
+                </button>
+                <button id="sendCampaignBtn" class="ec-btn ec-btn-primary">
+                  <i data-feather="send"></i>
+                  Send Campaign
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="ec-toast-container"></div>
+
+    <!-- Send Progress Modal -->
+    <div id="sendProgressModal" class="ec-modal ec-hidden">
+      <div class="ec-modal-overlay"></div>
+      <div class="ec-modal-content">
+        <div class="ec-modal-header">
+          <h2>Sending Campaign</h2>
+        </div>
+        <div class="ec-modal-body">
+          <div class="ec-progress-section">
+            <div class="ec-progress-header">
+              <span id="progressTitle">Initializing...</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="ec-progress-bar">
+              <div id="progressBarFill" class="ec-progress-fill"></div>
+            </div>
+            <div class="ec-progress-stats">
+              <div class="ec-stat">
+                <span class="ec-stat-label">Sent:</span>
+                <span id="statSent" class="ec-stat-value">0</span>
+              </div>
+              <div class="ec-stat">
+                <span class="ec-stat-label">Failed:</span>
+                <span id="statFailed" class="ec-stat-value">0</span>
+              </div>
+              <div class="ec-stat">
+                <span class="ec-stat-label">Total:</span>
+                <span id="statTotal" class="ec-stat-value">0</span>
+              </div>
+            </div>
+            <div class="ec-current-recipient">
+              <div
+                id="currentRecipientContent"
+                class="ec-current-recipient-content"
+              >
+                <p class="ec-current-label">Sending to:</p>
+                <p id="currentRecipient" class="ec-current-email">-</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ec-modal-footer">
+          <button id="cancelSendBtn" class="ec-btn ec-btn-secondary">
+            <i data-feather="x"></i>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Send Modal -->
+    <div id="confirmSendModal" class="ec-modal ec-hidden">
+      <div class="ec-modal-overlay"></div>
+      <div class="ec-modal-content ec-modal-confirm">
+        <div class="ec-modal-header">
+          <h2>Confirm Campaign Send</h2>
+        </div>
+        <div class="ec-modal-body">
+          <div class="ec-confirm-content">
+            <svg
+              width="48"
+              height="48"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+              ></path>
+            </svg>
+            <h3>Ready to send?</h3>
+            <p id="confirmMessage">Send campaign to 0 recipients?</p>
+          </div>
+        </div>
+        <div class="ec-modal-footer">
+          <button id="confirmCancelBtn" class="ec-btn ec-btn-secondary">
+            <i data-feather="x"></i>
+            Cancel
+          </button>
+          <button id="confirmSendBtn" class="ec-btn ec-btn-primary">
+            <i data-feather="send"></i>
+            Send Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Template Modal -->
+    <div id="deleteTemplateModal" class="ec-modal ec-hidden">
+      <div class="ec-modal-overlay"></div>
+      <div class="ec-modal-content ec-modal-confirm">
+        <div class="ec-modal-header">
+          <h2>Delete Template</h2>
+        </div>
+        <div class="ec-modal-body">
+          <div class="ec-confirm-content">
+            <svg
+              width="48"
+              height="48"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path
+                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+              ></path>
+              <line x1="10" y1="11" x2="10" y2="17"></line>
+              <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+            <h3>Delete Template?</h3>
+            <p id="deleteTemplateName"></p>
+          </div>
+        </div>
+        <div class="ec-modal-footer">
+          <button id="deleteCancelBtn" class="ec-btn ec-btn-secondary">
+            <i data-feather="x"></i>
+            Cancel
+          </button>
+          <button id="deleteConfirmBtn" class="ec-btn ec-btn-danger">
+            <i data-feather="trash-2"></i>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="ec-modal ec-hidden">
+      <div class="ec-modal-overlay"></div>
+      <div class="ec-modal-content ec-modal-confirm">
+        <div class="ec-modal-header"></div>
+        <div class="ec-modal-body">
+          <div class="ec-confirm-content">
+            <svg
+              width="48"
+              height="48"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <h3 id="successTitle">Success!</h3>
+            <p id="successMessage">Operation completed successfully</p>
+          </div>
+        </div>
+        <div class="ec-modal-footer">
+          <button id="successOkBtn" class="ec-btn ec-btn-primary">
+            <i data-feather="check"></i>
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
